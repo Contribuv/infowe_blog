@@ -59,6 +59,34 @@ def share_thumb(filename: str):
     return send_file(path, conditional=True, max_age=86400)
 
 
+def _fetch_first_image(sources, timeout: float = 2.0) -> bytes | None:
+    """并发请求多个候选源，返回第一个成功的图片内容。
+
+    头像源有 4 个 qlogo 镜像，串行尝试最坏要 4 × 4 秒，一个请求就能把
+    gunicorn 的 worker 占满。并发 + 2 秒超时把最坏耗时压到 2 秒以内。
+    """
+    from concurrent.futures import ThreadPoolExecutor
+
+    def fetch(url):
+        try:
+            resp = requests.get(url, timeout=timeout, headers={"User-Agent": "Mozilla/5.0"})
+            if resp.status_code == 200 and resp.content:
+                return resp.content
+        except requests.RequestException:
+            pass
+        return None
+
+    with ThreadPoolExecutor(max_workers=max(1, len(sources))) as pool:
+        futures = [pool.submit(fetch, url) for url in sources]
+        for future in futures:
+            data = future.result()
+            if data:
+                for other in futures:
+                    other.cancel()
+                return data
+    return None
+
+
 def avatar_proxy(key: str, size: int):
     cache_dir = Path(CACHE_DIR) / "avatars"
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -92,15 +120,11 @@ def avatar_proxy(key: str, size: int):
     if cache_file.is_file():
         return send_file(cache_file, max_age=604800, mimetype="image/png")
 
-    for url in sources:
-        try:
-            resp = requests.get(url, timeout=4, headers={"User-Agent": "Mozilla/5.0"})
-            if resp.status_code == 200 and resp.content:
-                cache_file.write_bytes(resp.content)
-                cachefs.cap(cache_dir, 2000)
-                return send_file(cache_file, max_age=604800, mimetype="image/png")
-        except requests.RequestException:
-            continue
+    content = _fetch_first_image(sources)
+    if content:
+        cache_file.write_bytes(content)
+        cachefs.cap(cache_dir, 2000)
+        return send_file(cache_file, max_age=604800, mimetype="image/png")
     return redirect(avatar.default_url())
 
 

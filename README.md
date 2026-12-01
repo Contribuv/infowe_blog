@@ -1,6 +1,6 @@
 # Python Blog（Flask + SQLite）
 
-[![version](https://img.shields.io/badge/version-3.9.91-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.91)
+[![version](https://img.shields.io/badge/version-3.9.92-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.92)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -349,8 +349,13 @@ die-on-term = true
 
 ```bash
 /www/wwwroot/infowe.site/.venv/bin/gunicorn \
-  -w 2 -b 127.0.0.1:5000 --timeout 120 app:app
+  -w 2 -k gthread --threads 8 \
+  -b 127.0.0.1:5000 --timeout 120 app:app
 ```
+
+> **务必带 `-k gthread --threads 8`**。默认的 sync worker 每个进程只能同时处理一个请求，
+> `-w 2` 就等于全站只有 2 个并发槽位；一个慢请求（头像/徽标回源、图片生成）就会把整站堵住。
+> 改成 2 进程 × 8 线程后，单个慢请求不会再影响其他人。SQLite 写入仍是单进程串行，不需要加更多 worker。
 
 启动后验证：
 
@@ -797,7 +802,7 @@ User=www
 Group=www
 WorkingDirectory=/www/wwwroot/infowe.site
 Environment="PATH=/www/wwwroot/infowe.site/.venv/bin"
-ExecStart=/www/wwwroot/infowe.site/.venv/bin/gunicorn -w 2 -b 127.0.0.1:5000 --timeout 120 app:app
+ExecStart=/www/wwwroot/infowe.site/.venv/bin/gunicorn -w 2 -k gthread --threads 8 -b 127.0.0.1:5000 --timeout 120 app:app
 Restart=always
 RestartSec=3
 
@@ -910,7 +915,7 @@ chown -R www:www var
 ### SQLite 报 database is locked
 
 - 已启用 WAL 与 8 秒 busy_timeout
-- 建议 gunicorn/uWSGI 使用 2 个 worker，不要开太多写进程
+- 建议 gunicorn/uWSGI 使用 2 个 worker（`-k gthread --threads 8`），不要开太多写进程
 - 避免多个实例共用同一个 `var/blog.db`
 
 ---
@@ -929,9 +934,17 @@ chown -R www:www var
 
 ## 更新日志
 
-当前版本：**v3.9.91**
+当前版本：**v3.9.92**
 
-> 最近一次更新完整展开；更早的 190 个版本压缩为摘要，统一收在下方折叠区。
+> 最近一次更新完整展开；更早的 191 个版本压缩为摘要，统一收在下方折叠区。
+
+### v3.9.92
+
+- **修复「偶尔卡住」**：头像代理原来串行尝试外网源（QQ 头像 4 个镜像 × 4 秒 = 最坏 16 秒，Gravatar 2 个源 = 8 秒），评论区一页十几个头像就能把 worker 占满。改为并发抓取 + 2 秒超时，实测 QQ 头像冷启动 16 秒 → 1.85 秒，Gravatar 8 秒 → 0.28 秒
+- **部署建议修正（重要）**：README 的 gunicorn 命令原来只写了 `-w 2`，默认 sync worker 等于全站只有 2 个并发槽位，任意一个慢请求都会让其他人排队。改为 `-w 2 -k gthread --threads 8`，并发槽位 2 → 16；systemd 示例同步更新
+
+<details>
+<summary><b>历史版本（v3.9.91 及更早，共 191 个版本，点击展开）</b></summary>
 
 ### v3.9.91
 
@@ -939,9 +952,6 @@ chown -R www:www var
 - **两级预热**：页面渲染时顺手在后台抓取该 README 的徽标；另有每 4 分钟的定时预热，比 5 分钟 TTL 更早刷新，缓存不再变冷，服务器重启后的首批访问也直接命中
 - **防半截文件**：后台刷新改为写临时文件 + 原子替换，避免与 `send_file` 并发时读到写了一半的图片；Windows 下目标被占用会短暂重试，失败则保留旧图等下一轮
 - **超时收紧**：徽标回源超时从 10 秒降到 6 秒，上游卡住时尽快给出结果，不把访客挂住
-
-<details>
-<summary><b>历史版本（v3.9.90 及更早，共 190 个版本，点击展开）</b></summary>
 
 ### v3.9.90
 

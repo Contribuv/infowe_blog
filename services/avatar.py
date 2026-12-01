@@ -83,19 +83,39 @@ def gravatar_file(digest: str | None, size: int = 80) -> Path | None:
     from services import cachefs
 
     cache_file.parent.mkdir(parents=True, exist_ok=True)
-    for url in (
+
+    def fetch(url: str) -> bytes | None:
+        try:
+            resp = requests.get(url, timeout=2, headers={"User-Agent": "Mozilla/5.0"})
+            if resp.status_code == 200 and resp.content:
+                return resp.content
+        except Exception:  # noqa: BLE001
+            return None
+        return None
+
+    def first_image(urls: tuple[str, ...]) -> bytes | None:
+        # cravatar / weavatar 两个源并发抓，避免串行时最坏 8 秒占住 worker
+        from concurrent.futures import ThreadPoolExecutor
+
+        with ThreadPoolExecutor(max_workers=max(1, len(urls))) as pool:
+            futures = [pool.submit(fetch, url) for url in urls]
+            for future in futures:
+                data = future.result()
+                if data:
+                    for other in futures:
+                        other.cancel()
+                    return data
+        return None
+
+    content = first_image((
         f"https://cravatar.cn/avatar/{digest}?s={size}&d=404",
         f"https://weavatar.com/avatar/{digest}?s={size}&d=404",
-    ):
-        try:
-            resp = requests.get(url, timeout=4, headers={"User-Agent": "Mozilla/5.0"})
-            if resp.status_code == 200 and resp.content:
-                cache_file.write_bytes(resp.content)
-                cachefs.cap(cache_file.parent, 2000)
-                _gravatar_missing.pop(digest, None)
-                return cache_file
-        except Exception:  # noqa: BLE001
-            continue
+    ))
+    if content:
+        cache_file.write_bytes(content)
+        cachefs.cap(cache_file.parent, 2000)
+        _gravatar_missing.pop(digest, None)
+        return cache_file
     if len(_gravatar_missing) > 2000:
         _gravatar_missing.clear()
     _gravatar_missing[digest] = now
