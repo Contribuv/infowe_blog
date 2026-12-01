@@ -1,6 +1,6 @@
 # Python Blog（Flask + SQLite）
 
-[![version](https://img.shields.io/badge/version-3.9.92-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.92)
+[![version](https://img.shields.io/badge/version-3.9.93-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.93)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -356,6 +356,40 @@ die-on-term = true
 > **务必带 `-k gthread --threads 8`**。默认的 sync worker 每个进程只能同时处理一个请求，
 > `-w 2` 就等于全站只有 2 个并发槽位；一个慢请求（头像/徽标回源、图片生成）就会把整站堵住。
 > 改成 2 进程 × 8 线程后，单个慢请求不会再影响其他人。SQLite 写入仍是单进程串行，不需要加更多 worker。
+
+#### 宝塔面板里的 gunicorn 配置
+
+宝塔「Python 项目管理器」会自动生成 `gunicorn` 配置，有两个容易卡住的地方：
+
+**1. 不要跟 `worker_class` 较劲**
+
+面板把 `worker_class` 写死为 `sync`，在「gunicorn配置」里改成 `gthread` 会弹
+「请不要修改 worker_class 相关配置」，保存不了。**这是正常的，不用改**：gunicorn 有一条规则——
+只要 `threads > 1`，即使写的是 `sync`，也会自动切换到 `gthread`。
+
+所以只要在「项目信息」里把 **进程数填 `2`、线程数填 `8`**，保存后重启即可。
+重启后在「项目日志」里确认启动日志出现：
+
+```
+Using worker: gthread
+```
+
+**2. 把监听地址从 `0.0.0.0` 改成 `127.0.0.1`**
+
+面板生成的配置默认是：
+
+```python
+bind = '0.0.0.0:5000'
+```
+
+这会让 gunicorn 监听所有网卡。一旦防火墙放行了 5000 端口，外部就能
+`http://服务器IP:5000` 绕过 Nginx 和 HTTPS 直连后端。改成：
+
+```python
+bind = '127.0.0.1:5000'
+```
+
+保存配置并重启。改完从外网访问 `http://服务器IP:5000` 应当连不上，而通过域名访问一切照旧。
 
 启动后验证：
 
@@ -934,17 +968,21 @@ chown -R www:www var
 
 ## 更新日志
 
-当前版本：**v3.9.92**
+当前版本：**v3.9.93**
 
-> 最近一次更新完整展开；更早的 191 个版本压缩为摘要，统一收在下方折叠区。
+> 最近一次更新完整展开；更早的 192 个版本压缩为摘要，统一收在下方折叠区。
+
+### v3.9.93
+
+- **文档：宝塔面板部署的两个坑**：① 宝塔 gunicorn 模式把 `worker_class` 写死为 `sync` 且不允许修改，但只要线程数填 8，gunicorn 会自动切换 gthread，不需要跟面板较劲；② 宝塔默认 `bind = '0.0.0.0:5000'`，需手动改成 `127.0.0.1:5000`，避免外部绕过 Nginx/HTTPS 直连后端。两条都补进了「宝塔面板里的 gunicorn 配置」小节
+
+<details>
+<summary><b>历史版本（v3.9.92 及更早，共 192 个版本，点击展开）</b></summary>
 
 ### v3.9.92
 
 - **修复「偶尔卡住」**：头像代理原来串行尝试外网源（QQ 头像 4 个镜像 × 4 秒 = 最坏 16 秒，Gravatar 2 个源 = 8 秒），评论区一页十几个头像就能把 worker 占满。改为并发抓取 + 2 秒超时，实测 QQ 头像冷启动 16 秒 → 1.85 秒，Gravatar 8 秒 → 0.28 秒
 - **部署建议修正（重要）**：README 的 gunicorn 命令原来只写了 `-w 2`，默认 sync worker 等于全站只有 2 个并发槽位，任意一个慢请求都会让其他人排队。改为 `-w 2 -k gthread --threads 8`，并发槽位 2 → 16；systemd 示例同步更新
-
-<details>
-<summary><b>历史版本（v3.9.91 及更早，共 191 个版本，点击展开）</b></summary>
 
 ### v3.9.91
 
