@@ -184,11 +184,12 @@ def rewrite_html(html: str) -> str:
             def _one(match: re.Match) -> str:
                 raw = match.group(0)
                 raw_path = unquote(raw.split("?", 1)[0])
-                # 本地有、远端没有的头像用本地地址，避免异步上传时序造成 404
+                # 头像本地优先：本地有就直接用本地，不再 HEAD 远端。
+                # 读者头像上传时本地就是源文件，本地存在即有效；避免每次
+                # 渲染都探测 OSS（远端缺文件时会周期性产生 404 噪音）。
                 if "local=1" in raw or (
                     raw_path.startswith(("/uploads/avatar/", "/uploads/reader/avatar/"))
                     and _local_exists(raw_path)
-                    and (raw_path.startswith("/uploads/avatar/") or not _remote_exists(raw_path))
                 ):
                     return raw
                 rel = raw_path
@@ -203,11 +204,12 @@ def rewrite_html(html: str) -> str:
         def _one(match: re.Match) -> str:
             raw = match.group(0)
             raw_path = unquote(raw.split("?", 1)[0])
-            # 本地有、远端没有的头像用本地地址，避免异步上传时序造成 404
+            # 头像本地优先：本地有就直接用本地，不再 HEAD 远端。
+            # 读者头像上传时本地就是源文件，本地存在即有效；避免每次
+            # 渲染都探测 OSS（远端缺文件时会周期性产生 404 噪音）。
             if "local=1" in raw or (
                 raw_path.startswith(("/uploads/avatar/", "/uploads/reader/avatar/"))
                 and _local_exists(raw_path)
-                and (raw_path.startswith("/uploads/avatar/") or not _remote_exists(raw_path))
             ):
                 return raw
             rel = raw_path

@@ -1,6 +1,6 @@
 # Python Blog（Flask + SQLite）
 
-[![version](https://img.shields.io/badge/version-3.9.93-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.93)
+[![version](https://img.shields.io/badge/version-3.9.94-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.94)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -968,16 +968,20 @@ chown -R www:www var
 
 ## 更新日志
 
-当前版本：**v3.9.93**
+当前版本：**v3.9.94**
 
-> 最近一次更新完整展开；更早的 192 个版本压缩为摘要，统一收在下方折叠区。
+> 最近一次更新完整展开；更早的 193 个版本压缩为摘要，统一收在下方折叠区。
+
+### v3.9.94
+
+- **读者头像不再触发 OSS 404**：页面输出时原来对每个 `/uploads/reader/avatar/...` 都发一次 HEAD 探测远端是否存在，远端缺文件时每 5 分钟（结果缓存 TTL）产生一条 404 日志。改为本地有就直接用本地，不再探测远端；页面渲染也少一次 OSS 往返，本地文件被清理时仍会自动回退远端地址
+
+<details>
+<summary><b>历史版本（v3.9.93 及更早，共 193 个版本，点击展开）</b></summary>
 
 ### v3.9.93
 
 - **文档：宝塔面板部署的两个坑**：① 宝塔 gunicorn 模式把 `worker_class` 写死为 `sync` 且不允许修改，但只要线程数填 8，gunicorn 会自动切换 gthread，不需要跟面板较劲；② 宝塔默认 `bind = '0.0.0.0:5000'`，需手动改成 `127.0.0.1:5000`，避免外部绕过 Nginx/HTTPS 直连后端。两条都补进了「宝塔面板里的 gunicorn 配置」小节
-
-<details>
-<summary><b>历史版本（v3.9.92 及更早，共 192 个版本，点击展开）</b></summary>
 
 ### v3.9.92
 
