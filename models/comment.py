@@ -404,7 +404,7 @@ def admin_list(page: int = 1, per_page: int = 0) -> tuple[list[dict], int]:
         "LEFT JOIN projects pj ON c.project_id = pj.id "
         "LEFT JOIN comments pa ON c.parent_id = pa.id "
         "WHERE c.deleted_at IS NULL "
-        "ORDER BY (c.status = 'pending') DESC, c.is_private DESC, c.created_at DESC, c.id DESC"
+        "ORDER BY (c.status = 'pending') DESC, c.created_at DESC, c.id DESC"
     )
     params: list[Any] = []
     if per_page and per_page > 0:

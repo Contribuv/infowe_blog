@@ -1,6 +1,6 @@
 # Python Blog（Flask + SQLite）
 
-[![version](https://img.shields.io/badge/version-3.9.94-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.94)
+[![version](https://img.shields.io/badge/version-3.9.95-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.95)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -968,16 +968,20 @@ chown -R www:www var
 
 ## 更新日志
 
-当前版本：**v3.9.94**
+当前版本：**v3.9.95**
 
-> 最近一次更新完整展开；更早的 193 个版本压缩为摘要，统一收在下方折叠区。
+> 最近一次更新完整展开；更早的 194 个版本压缩为摘要，统一收在下方折叠区。
+
+### v3.9.95
+
+- **后台评论排序修复**：评论管理页原来把「私密」评论整体提到最前（`is_private DESC`），导致 11-30 的私密评论压过 12-07 的普通评论。改为严格按时间倒序，待审核评论仍置顶；私密只是标记，不再影响顺序
+
+<details>
+<summary><b>历史版本（v3.9.94 及更早，共 194 个版本，点击展开）</b></summary>
 
 ### v3.9.94
 
 - **读者头像不再触发 OSS 404**：页面输出时原来对每个 `/uploads/reader/avatar/...` 都发一次 HEAD 探测远端是否存在，远端缺文件时每 5 分钟（结果缓存 TTL）产生一条 404 日志。改为本地有就直接用本地，不再探测远端；页面渲染也少一次 OSS 往返，本地文件被清理时仍会自动回退远端地址
-
-<details>
-<summary><b>历史版本（v3.9.93 及更早，共 193 个版本，点击展开）</b></summary>
 
 ### v3.9.93
 
