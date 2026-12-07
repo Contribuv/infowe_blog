@@ -1,6 +1,6 @@
 # Python Blog（Flask + SQLite）
 
-[![version](https://img.shields.io/badge/version-3.9.96-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.96)
+[![version](https://img.shields.io/badge/version-3.9.97-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.97)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -968,9 +968,16 @@ chown -R www:www var
 
 ## 更新日志
 
-当前版本：**v3.9.96**
+当前版本：**v3.9.97**
 
-> 最近一次更新完整展开；更早的 195 个版本压缩为摘要，统一收在下方折叠区。
+> 最近一次更新完整展开；更早的 196 个版本压缩为摘要，统一收在下方折叠区。
+
+### v3.9.97
+
+- **十年之约挂件抓取加固**：侧栏「十年之约」内容为空，是服务器抓取 `foreverblog.cn` 失败后静默返回空列表，而且空结果还会被缓存 30 分钟。本次加固：① 超时 4 秒 → 8 秒，并重试一次；② UA 换成常见浏览器标识，补上 `Accept` / `Referer`，避免被 CDN 当成爬虫拦截；③ 抓取失败时保留上一次成功内容，不再从有内容变成空白；④ 失败结果只缓存 2 分钟，下一批请求立即重试；⑤ 失败原因（超时 / HTTP 状态码 / 页面结构未匹配）写入日志，可在宝塔日志里定位；⑥ 解析增加兜底规则，对方页面结构微调时仍能取到标题
+
+<details>
+<summary><b>历史版本（v3.9.96 及更早，共 196 个版本，点击展开）</b></summary>
 
 ### v3.9.96
 
@@ -980,9 +987,6 @@ chown -R www:www var
   - 批量操作改为异步确认：未勾选时弹提示框；勾选后弹「批量操作」确认框，按钮文案按动作区分（删除为红色）
   - 覆盖评论、文章、回收站、分类、项目、友链、时间线、用户、导出、孤儿文件、系统升级等全部后台页面
   - 已在本地实测确认框、提示框、表单拦截、批量操作四条路径
-
-<details>
-<summary><b>历史版本（v3.9.95 及更早，共 195 个版本，点击展开）</b></summary>
 
 ### v3.9.95
 
