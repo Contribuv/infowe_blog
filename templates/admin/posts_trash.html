@@ -5,7 +5,7 @@
 {% call ui.page_header("回收站", "trash-2", trash_count) %}
     {% if posts %}
     <form method="POST" action="{{ url_for('admin_posts_empty_trash') }}" class="inline-form"
-          onsubmit="return confirm('确定清空回收站？这将彻底删除全部 {{ trash_count }} 篇文章及其未被引用的上传文件，不可恢复！')">
+          data-confirm="确定清空回收站？这将彻底删除全部 {{ trash_count }} 篇文章及其未被引用的上传文件，不可恢复！">
         <button type="submit" class="btn btn-danger btn-sm">清空回收站</button>
     </form>
     {% endif %}
@@ -71,7 +71,7 @@
 {% for post in posts %}
     <form id="restoreForm{{ post.id }}" method="POST" action="{{ url_for('admin_post_restore', post_id=post.id) }}" class="hidden"></form>
     <form id="purgeForm{{ post.id }}" method="POST" action="{{ url_for('admin_post_purge', post_id=post.id) }}" class="hidden"
-          onsubmit="return confirm('确定彻底删除《{{ post.title }}》？此操作不可恢复！')"></form>
+          data-confirm="确定彻底删除《{{ post.title }}》？此操作不可恢复！"></form>
 {% endfor %}
 </div>
 {% endblock %}

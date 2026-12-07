@@ -1,6 +1,6 @@
 # Python Blog（Flask + SQLite）
 
-[![version](https://img.shields.io/badge/version-3.9.95-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.95)
+[![version](https://img.shields.io/badge/version-3.9.96-blue)](https://github.com/Contribuv/infowe_blog/releases/tag/v3.9.96)
 [![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
 [![SQLite](https://img.shields.io/badge/SQLite-3-003B57?logo=sqlite&logoColor=white)](https://www.sqlite.org/)
@@ -968,16 +968,25 @@ chown -R www:www var
 
 ## 更新日志
 
-当前版本：**v3.9.95**
+当前版本：**v3.9.96**
 
-> 最近一次更新完整展开；更早的 194 个版本压缩为摘要，统一收在下方折叠区。
+> 最近一次更新完整展开；更早的 195 个版本压缩为摘要，统一收在下方折叠区。
+
+### v3.9.96
+
+- **后台彻底移除原生对话框**：之前点「删除」弹出的还是浏览器原生 `confirm`，与后台风格割裂。现在所有 `confirm` / `alert` 全部换成站内弹窗：
+  - 新增 `window.adminAlert`（单按钮提示框），与确认框共用一套样式
+  - 新增全局 `<form data-confirm="...">` 拦截，11 处 `onsubmit="return confirm(...)"` 全部改为声明式属性，不再有内联脚本
+  - 批量操作改为异步确认：未勾选时弹提示框；勾选后弹「批量操作」确认框，按钮文案按动作区分（删除为红色）
+  - 覆盖评论、文章、回收站、分类、项目、友链、时间线、用户、导出、孤儿文件、系统升级等全部后台页面
+  - 已在本地实测确认框、提示框、表单拦截、批量操作四条路径
+
+<details>
+<summary><b>历史版本（v3.9.95 及更早，共 195 个版本，点击展开）</b></summary>
 
 ### v3.9.95
 
 - **后台评论排序修复**：评论管理页原来把「私密」评论整体提到最前（`is_private DESC`），导致 11-30 的私密评论压过 12-07 的普通评论。改为严格按时间倒序，待审核评论仍置顶；私密只是标记，不再影响顺序
-
-<details>
-<summary><b>历史版本（v3.9.94 及更早，共 194 个版本，点击展开）</b></summary>
 
 ### v3.9.94
 

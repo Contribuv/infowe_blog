@@ -214,12 +214,21 @@
         var n = selected();
         if (!n) {
           e.preventDefault();
-          alert('请先勾选要操作的项');
+          window.adminAlert('请先勾选要操作的项');
           return;
         }
         var tpl = btn.getAttribute('data-confirm');
-        if (tpl && !window.confirm(tpl.replace('{n}', n))) {
+        if (tpl) {
           e.preventDefault();
+          window.adminConfirm(tpl.replace('{n}', n), {
+            title: '批量操作',
+            okText: action === 'delete' ? '删除' : '确定',
+            danger: action !== 'approve'
+          }).then(function (ok) {
+            if (!ok) return;
+            if (actionInput) actionInput.value = action;
+            form.submit();
+          });
           return;
         }
         if (actionInput) actionInput.value = action;
@@ -297,6 +306,7 @@
     var msg = dialog.querySelector('#adminConfirmMessage');
     var ok = dialog.querySelector('[data-confirm-ok]');
     var cancels = dialog.querySelectorAll('[data-confirm-cancel]');
+    Array.prototype.forEach.call(cancels, function (b) { b.hidden = false; });
 
     title.textContent = options.title || '确认操作';
     msg.textContent = message || '确定继续吗？';
@@ -323,6 +333,56 @@
       dialog.showModal();
     });
   };
+
+  /* 提示框：替代原生 alert，单按钮，风格与确认框一致 */
+  window.adminAlert = function (message, options) {
+    options = options || {};
+    var dialog = ensureConfirmDialog();
+    var title = dialog.querySelector('#adminConfirmTitle');
+    var msg = dialog.querySelector('#adminConfirmMessage');
+    var ok = dialog.querySelector('[data-confirm-ok]');
+    var cancels = dialog.querySelectorAll('[data-confirm-cancel]');
+
+    title.textContent = options.title || '提示';
+    msg.textContent = message || '';
+    ok.textContent = options.okText || '知道了';
+    ok.className = 'btn btn-primary';
+    Array.prototype.forEach.call(cancels, function (b) { b.hidden = true; });
+
+    return new Promise(function (resolve) {
+      function finish() {
+        ok.removeEventListener('click', onOk);
+        dialog.removeEventListener('cancel', onCancel);
+        dialog.removeEventListener('click', onBackdrop);
+        Array.prototype.forEach.call(cancels, function (b) { b.hidden = false; });
+        if (dialog.open) dialog.close();
+        resolve();
+      }
+      function onOk() { finish(); }
+      function onCancel(e) { if (e) e.preventDefault(); finish(); }
+      function onBackdrop(e) { if (e.target === dialog) finish(); }
+
+      ok.addEventListener('click', onOk);
+      dialog.addEventListener('cancel', onCancel);
+      dialog.addEventListener('click', onBackdrop);
+      dialog.showModal();
+    });
+  };
+
+  /* 全局确认：<form data-confirm="..."> 提交前弹自定义确认框。
+     替代各页面 onsubmit="return confirm(...)"，避免原生对话框。 */
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form || !form.getAttribute) return;
+    var msg = form.getAttribute('data-confirm');
+    if (!msg) return;
+    e.preventDefault();
+    window.adminConfirm(msg, { title: '确认操作', okText: '确定' }).then(function (ok) {
+      if (!ok) return;
+      form.removeAttribute('data-confirm');
+      form.submit();
+    });
+  });
 
   /* ─── 图片浮窗预览：后台点评论图不再开新窗口 ───
      多图（同一条评论）支持左右切换；Esc / 点遮罩 / × 关闭。 */

@@ -701,7 +701,7 @@
             portSel.value = v;
           } else {
             portSel.value = '587';
-            alert('自定义端口无效，已回退为 587（STARTTLS）');
+            window.adminAlert('自定义端口无效，已回退为 587（STARTTLS）');
           }
         }
       });

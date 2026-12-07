@@ -95,7 +95,7 @@
 {# 单条删除表单定义在批量表单之外：HTML 禁止嵌套 form，否则浏览器丢弃内层 action，
    按钮归属外层 bulkPosts，提交到批量接口并报「无效的批量操作」。 #}
 {% for post in posts %}
-    <form id="delForm{{ post.id }}" method="POST" action="{{ url_for('admin_post_delete', post_id=post.id) }}" class="hidden" onsubmit="return confirm('确定把《{{ post.title }}》移入回收站？之后可在回收站恢复或彻底删除。')"></form>
+    <form id="delForm{{ post.id }}" method="POST" action="{{ url_for('admin_post_delete', post_id=post.id) }}" class="hidden" data-confirm="确定把《{{ post.title }}》移入回收站？之后可在回收站恢复或彻底删除。"></form>
 {% endfor %}
 </div>
 

@@ -87,7 +87,7 @@
        嵌套时浏览器会忽略内层 form 的 action，按钮归属外层批量表单，
        导致点击提交到批量接口并报「无效的批量操作」。同步已改 AJAX 不走表单。 #}
     {% for p in projects %}
-    <form id="delForm{{ p.id }}" method="POST" action="{{ url_for('admin_project_delete', project_id=p.id) }}" class="hidden" onsubmit="return confirm('确定删除项目 {{ p.name }} ？')"></form>
+    <form id="delForm{{ p.id }}" method="POST" action="{{ url_for('admin_project_delete', project_id=p.id) }}" class="hidden" data-confirm="确定删除项目 {{ p.name }} ？"></form>
     {% endfor %}
 </div>
 {% else %}

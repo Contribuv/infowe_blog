@@ -358,7 +358,7 @@
         var sel = updateSelection();
         if (!sel.n) return;
         var picked = rows.filter(function (row) { return row.querySelector('.row-check').checked; });
-        var ask = window.adminConfirm || function (msg) { return Promise.resolve(window.confirm(msg)); };
+        var ask = window.adminConfirm;
         var confirmed = await ask(
             '确定删除选中的 ' + sel.n + ' 个孤儿文件（' + fmtSize(sel.bytes) + '）？\n本地文件与 OSS 对象会一起删除，不可恢复。',
             { title: '删除孤儿文件', okText: '删除' }

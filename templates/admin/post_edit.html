@@ -209,7 +209,7 @@
                 excerptInput.value = plain.slice(0, 200);
                 if (excerptManual) excerptManual.value = '0';
             } else {
-                alert('未能从正文提取有效文字内容');
+                window.adminAlert('未能从正文提取有效文字内容');
             }
         });
     }
@@ -616,7 +616,7 @@
             else rejected.push(list[i]);
         }
         if (rejected.length) {
-            alert('以下文件类型不支持，已跳过：\n' + rejected.map(function (f) { return f.name; }).join('\n'));
+            window.adminAlert('以下文件类型不支持，已跳过：\n' + rejected.map(function (f) { return f.name; }).join('\n'));
         }
         if (!accepted.length) {
             return Promise.reject(new Error('没有可上传的文件'));
@@ -652,7 +652,7 @@
                 paintUploadProgress(1, results.length, accepted.length);
                 hideUploadProgress();
                 if (failedNames.length) {
-                    alert('以下文件上传失败，请重试：\n' + failedNames.join('\n'));
+                    window.adminAlert('以下文件上传失败，请重试：\n' + failedNames.join('\n'));
                 }
                 return results;
             });
@@ -1015,7 +1015,7 @@
                 return uploadBatch(list).then(function () {
                     return { code: 0, data: { errFiles: [], succMap: {} } };
                 }).catch(function (err) {
-                    alert('上传失败：' + (err.message || err));
+                    window.adminAlert('上传失败：' + (err.message || err));
                     return { code: 1, msg: err.message || '上传失败', data: { errFiles: list.map(function (f) { return f.name; }), succMap: {} } };
                 });
             }

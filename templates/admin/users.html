@@ -107,13 +107,13 @@
         <input type="hidden" name="q" value="{{ keyword }}">
         <input type="hidden" name="page" value="{{ page }}">
     </form>
-    <form id="noForm{{ u.id }}" method="POST" action="{{ url_for('admin_user_review', user_id=u.id) }}" class="hidden" onsubmit="return confirm('拒绝昵称「{{ u.name }}」？\n\n该账号会立刻退出登录且无法再登录（评论与留存记录保留，之后仍可通过）。\n若填了理由，会随邮件告知对方。')">
+    <form id="noForm{{ u.id }}" method="POST" action="{{ url_for('admin_user_review', user_id=u.id) }}" class="hidden" data-confirm="拒绝昵称「{{ u.name }}」？\n\n该账号会立刻退出登录且无法再登录（评论与留存记录保留，之后仍可通过）。\n若填了理由，会随邮件告知对方。">
         <input type="hidden" name="action" value="reject">
         <input type="hidden" name="status" value="{{ status }}">
         <input type="hidden" name="q" value="{{ keyword }}">
         <input type="hidden" name="page" value="{{ page }}">
     </form>
-    <form id="delForm{{ u.id }}" method="POST" action="{{ url_for('admin_user_delete', user_id=u.id) }}" class="hidden" onsubmit="return confirm('删除账号「{{ u.name }}」？\n\n账号将无法再登录；评论正文与审核留存会保留，可在「留存记录」里查。')">
+    <form id="delForm{{ u.id }}" method="POST" action="{{ url_for('admin_user_delete', user_id=u.id) }}" class="hidden" data-confirm="删除账号「{{ u.name }}」？\n\n账号将无法再登录；评论正文与审核留存会保留，可在「留存记录」里查。">
         <input type="hidden" name="status" value="{{ status }}">
         <input type="hidden" name="q" value="{{ keyword }}">
         <input type="hidden" name="page" value="{{ page }}">

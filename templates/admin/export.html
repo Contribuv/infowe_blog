@@ -157,7 +157,7 @@
                     <div class="btn-group">
                         <a href="{{ url_for('admin_export_download', filename=b.filename) }}" class="btn btn-sm">{{ icon('download', 14) | safe }} 下载</a>
                         <form method="POST" action="{{ url_for('admin_export_delete', filename=b.filename) }}" class="d-inline"
-                              onsubmit="return confirm('确定删除备份 《{{ b.filename }}》 吗？此操作不可恢复。')">
+                              data-confirm="确定删除备份 《{{ b.filename }}》 吗？此操作不可恢复。">
                             <button type="submit" class="btn btn-sm btn-danger">{{ icon('trash-2', 14) | safe }} 删除</button>
                         </form>
                     </div>

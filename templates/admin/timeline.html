@@ -53,7 +53,7 @@
 {# 单条删除表单定义在批量表单之外：HTML 禁止嵌套 form，否则浏览器丢弃内层 action，
    按钮归属外层 bulkTimeline，提交到批量接口并报「无效的批量操作」。 #}
 {% for it in items %}
-    <form id="delForm{{ it.id }}" method="POST" action="{{ url_for('admin_timeline_delete', item_id=it.id) }}" class="hidden" onsubmit="return confirm('确定删除这条历程？')"></form>
+    <form id="delForm{{ it.id }}" method="POST" action="{{ url_for('admin_timeline_delete', item_id=it.id) }}" class="hidden" data-confirm="确定删除这条历程？"></form>
 {% endfor %}
 </div>
 {% else %}

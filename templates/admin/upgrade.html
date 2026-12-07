@@ -333,13 +333,13 @@
             for (var j = 0; j < radios.length; j++) { radios[j].disabled = !enabled; }
         }
 
-        function startUpgrade(ver) {
+        async function startUpgrade(ver) {
             if (upgrading) return;
             // 读取用户选择的升级源（radio 由 render() 动态插入，默认 GitHub）
             var srcRadio = resultBox.querySelector('input[name="upgrade-source"]:checked');
             var source = srcRadio ? srcRadio.value : 'github';
             var sourceName = source === 'gitee' ? 'Gitee' : 'GitHub';
-            if (!confirm('升级将自动备份数据（数据库与上传文件），然后从 ' + sourceName + ' 拉取 v' + ver + ' 覆盖程序代码（文章、上传、备份目录不受影响）。确定升级吗？')) return;
+            if (!(await window.adminConfirm('升级将自动备份数据（数据库与上传文件），然后从 ' + sourceName + ' 拉取 v' + ver + ' 覆盖程序代码（文章、上传、备份目录不受影响）。确定升级吗？', { title: '升级确认', okText: '升级', danger: false }))) return;
             upgrading = true;
             finished = false;
             interrupted = false;
@@ -439,10 +439,10 @@
 
         // 中间的取消按钮：正常升级中 → 取消升级；已判定中断 → 清除残留状态。
         // 复用同一个按钮，页面结构与元素都不新增
-        cancelBtn.addEventListener('click', function () {
+        cancelBtn.addEventListener('click', async function () {
             if (interrupted) { clearUpgradeState(); return; }
             if (!upgrading || finished) return;
-            if (!confirm('确定取消升级吗？已下载的临时内容会被丢弃，程序代码不会被改动。若正在备份，需等备份结束才停。')) return;
+            if (!(await window.adminConfirm('确定取消升级吗？已下载的临时内容会被丢弃，程序代码不会被改动。若正在备份，需等备份结束才停。', { title: '取消升级', okText: '取消升级' }))) return;
             cancelBtn.disabled = true;
             cancelBtn.textContent = '正在取消…';
             phaseEl.textContent = '正在取消升级…';

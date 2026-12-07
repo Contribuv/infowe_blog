@@ -159,7 +159,7 @@
     {% if c.status == 'pending' or c.status == 'rejected' %}
     <form id="rejectForm{{ c.id }}" method="POST" action="{{ url_for('admin_comment_reject', comment_id=c.id) }}" class="hidden"><input type="hidden" name="page" value="{{ page }}"></form>
     {% endif %}
-    <form id="delForm{{ c.id }}" method="POST" action="{{ url_for('admin_comment_delete', comment_id=c.id) }}" class="hidden" onsubmit="return confirm('确定删除这条评论？其全部回复将一并删除')"><input type="hidden" name="page" value="{{ page }}"></form>
+    <form id="delForm{{ c.id }}" method="POST" action="{{ url_for('admin_comment_delete', comment_id=c.id) }}" class="hidden" data-confirm="确定删除这条评论？其全部回复将一并删除"><input type="hidden" name="page" value="{{ page }}"></form>
 {% endfor %}
 </div>
 
